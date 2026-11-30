@@ -158,19 +158,6 @@
                         <i class="bi bi-boxes text-base {{ request()->routeIs('shipments.*') ? 'text-terracotta-700' : 'text-stone-400' }}"></i>
                         <span>Pengiriman (Shipments)</span>
                     </a>
-
-                    <a href="{{ route('notifications.index') }}"
-                        class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all {{ request()->routeIs('notifications.*') ? 'bg-terracotta-50 text-terracotta-700 shadow-sm border border-terracotta-200/60' : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100' }}">
-                        <span class="flex items-center gap-2.5">
-                            <i class="bi bi-bell-fill text-base {{ request()->routeIs('notifications.*') ? 'text-terracotta-700' : 'text-stone-400' }}"></i>
-                            <span>Notifikasi</span>
-                        </span>
-                        @if(($unreadNotificationsCount ?? 0) > 0)
-                        <span class="px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-red-600 text-white animate-pulse">
-                            {{ $unreadNotificationsCount }}
-                        </span>
-                        @endif
-                    </a>
                 </nav>
             </div>
 
@@ -230,24 +217,8 @@
             </div>
         </div>
 
-        <!-- Sidebar Footer: User Card, Account Settings, & Logout -->
-        <div class="p-3 border-t border-stone-200 bg-stone-50/60 space-y-2">
-            <!-- User Info Pill -->
-            <div class="flex items-center justify-between p-2 rounded-xl bg-white border border-stone-200 shadow-sm">
-                <div class="flex items-center gap-2.5 truncate">
-                    <div class="w-8 h-8 rounded-lg bg-terracotta-100 text-terracotta-800 font-extrabold flex items-center justify-center text-xs flex-shrink-0">
-                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                    </div>
-                    <div class="truncate">
-                        <div class="text-xs font-bold text-stone-900 leading-tight truncate">{{ Auth::user()->name }}</div>
-                        <span class="inline-flex items-center text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.2 rounded mt-0.5
-                            {{ Auth::user()->isAdmin() ? 'bg-purple-100 text-purple-800' : (Auth::user()->isStaff() ? 'bg-blue-100 text-blue-800' : 'bg-emerald-100 text-emerald-800') }}">
-                            {{ Auth::user()->role }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-
+        <!-- Sidebar Footer: Account Settings & Logout -->
+        <div class="p-3 border-t border-stone-200 bg-stone-50/60">
             <!-- Profile & Logout Action Buttons -->
             <div class="grid grid-cols-2 gap-1.5">
                 <a href="{{ route('profile.edit') }}"
@@ -307,18 +278,6 @@
                         <i class="bi bi-boxes text-base text-terracotta-700"></i>
                         <span>Pengiriman (Shipments)</span>
                     </a>
-                    <a href="{{ route('notifications.index') }}"
-                        class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold {{ request()->routeIs('notifications.*') ? 'bg-terracotta-50 text-terracotta-700 border border-terracotta-200' : 'text-stone-700 hover:bg-stone-100' }}">
-                        <span class="flex items-center gap-3">
-                            <i class="bi bi-bell-fill text-base text-terracotta-700"></i>
-                            <span>Notifikasi</span>
-                        </span>
-                        @if(($unreadNotificationsCount ?? 0) > 0)
-                        <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-red-600 text-white animate-pulse">
-                            {{ $unreadNotificationsCount }}
-                        </span>
-                        @endif
-                    </a>
                 </nav>
             </div>
 
@@ -377,11 +336,7 @@
         </div>
 
         <!-- Mobile Drawer Bottom Actions -->
-        <div class="p-4 border-t border-stone-200 bg-stone-50 space-y-2.5">
-            <div class="p-2.5 bg-white rounded-xl border border-stone-200">
-                <div class="text-xs font-bold text-stone-900">{{ Auth::user()->name }}</div>
-                <div class="text-[10px] text-stone-500">{{ Auth::user()->email }}</div>
-            </div>
+        <div class="p-4 border-t border-stone-200 bg-stone-50">
             <div class="grid grid-cols-2 gap-2">
                 <a href="{{ route('profile.edit') }}"
                     class="flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold rounded-lg text-stone-700 bg-white border border-stone-200">
@@ -445,16 +400,9 @@
                         @endauth
                     </div>
 
-                    <!-- Right Controls (Search, Currency, User Profile/Auth) -->
+                    <!-- Right Controls (Currency, User Profile/Auth) -->
                     <div class="flex items-center space-x-3">
                         @if(!request()->routeIs(['home', 'login', 'register']))
-                        <!-- Quick Track Search -->
-                        <form action="{{ route('tracking.public') }}" method="GET" class="hidden sm:flex items-center relative">
-                            <input type="text" name="tracking_number" placeholder="Quick Track #..." value="{{ request('tracking_number') }}"
-                                class="w-36 focus:w-56 pl-8 pr-3 py-1.5 text-xs font-mono bg-stone-50 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-600 transition-all">
-                            <i class="bi bi-search text-xs text-stone-400 absolute left-2.5 top-2.5 pointer-events-none"></i>
-                        </form>
-
                         <!-- Multi-Currency Selector Form (All Currencies from API) -->
                         <form action="{{ route('currency.switch') }}" method="POST" class="inline-flex items-center">
                             @csrf

@@ -88,7 +88,7 @@
 
                 <div>
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">Total Weight (kg) *</label>
-                    <input type="number" step="0.01" min="0.1" name="total_weight_kg" required value="{{ old('total_weight_kg', '850.00') }}"
+                    <input type="number" step="0.01" min="0.1" name="total_weight_kg" id="input_total_weight_kg" required value="{{ old('total_weight_kg', '850.00') }}"
                         class="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-300 rounded-xl font-mono">
                 </div>
 
@@ -189,6 +189,18 @@
 @push('scripts')
 <script>
     let itemIndex = 1;
+
+    // Sinkronisasi otomatis berat baris pertama dari Total Weight
+    const totalWeightInput = document.getElementById('input_total_weight_kg');
+    if (totalWeightInput) {
+        totalWeightInput.addEventListener('input', function() {
+            const firstRowWeight = document.querySelector('input[name="items[0][weight_kg]"]');
+            if (firstRowWeight) {
+                firstRowWeight.value = this.value;
+            }
+        });
+    }
+
     function addItemRow() {
         const container = document.getElementById('items-container');
         const row = document.createElement('div');
