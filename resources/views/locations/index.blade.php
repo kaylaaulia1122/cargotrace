@@ -297,12 +297,13 @@
         hubsMap = L.map('all-hubs-map', {
             zoomControl: true,
             scrollWheelZoom: false,
-            attributionControl: false // Disable Leaflet watermark / attribution control
+            attributionControl: true
         }).setView([-2.5489, 108.0149], 5);
 
-        // Standard clean OSM tile layer
+        // OpenStreetMap tile layer with required attribution
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
         }).addTo(hubsMap);
 
         const createCustomHubIcon = (type, code) => {

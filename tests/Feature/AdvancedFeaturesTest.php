@@ -192,4 +192,26 @@ class AdvancedFeaturesTest extends TestCase
             'value_amount' => 5000.00,
         ]);
     }
+
+    public function test_shipments_directory_supports_delay_route_date_range_and_sorting_filters(): void
+    {
+        $response = $this->actingAs($this->staff)->get(route('shipments.index', [
+            'is_delayed' => '0',
+            'origin_id' => $this->shipment->origin_location_id,
+            'destination_id' => $this->shipment->destination_location_id,
+            'date_from' => now()->subDays(2)->format('Y-m-d'),
+            'date_to' => now()->addDays(2)->format('Y-m-d'),
+            'sort_by' => 'expected_departure',
+            'sort_order' => 'asc',
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee($this->shipment->tracking_number);
+
+        $delayedOnly = $this->actingAs($this->staff)->get(route('shipments.index', [
+            'is_delayed' => '1',
+        ]));
+        $delayedOnly->assertStatus(200);
+        $delayedOnly->assertDontSee($this->shipment->tracking_number);
+    }
 }

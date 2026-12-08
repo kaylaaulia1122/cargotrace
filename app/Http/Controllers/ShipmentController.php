@@ -39,6 +39,8 @@ class ShipmentController extends Controller
             'is_delayed',
             'origin_id',
             'destination_id',
+            'date_from',
+            'date_to',
             'sort_by',
             'sort_order',
         ]);

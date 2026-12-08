@@ -4,7 +4,7 @@
 [![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
 [![OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap%20(Leaflet)-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org)
 [![Multi-Currency](https://img.shields.io/badge/Multi--Currency-200%2B%20Rates%20(Frankfurter)-F59E0B?style=for-the-badge)](https://api.frankfurter.dev)
-[![Automated Tests](https://img.shields.io/badge/Automated%20Tests-27%20Passing-10B981?style=for-the-badge&logo=checkmarx&logoColor=white)](#9-automated-test-suite)
+[![Automated Tests](https://img.shields.io/badge/Automated%20Tests-28%20Passing-10B981?style=for-the-badge&logo=checkmarx&logoColor=white)](#9-automated-test-suite)
 [![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](#7-installation--local-setup)
 
 > **UAS Final Project Portfolio — Web Programming 2**  
@@ -243,7 +243,7 @@ Docker setup is also included via `Dockerfile`, `docker-compose.yml`, and CI pip
 
 ## 9. Automated Test Suite
 
-CargoTrace includes **27 automated Feature & Unit tests (81 assertions)** verifying lifecycle rules, authorization boundaries, ETA calculations, and API endpoints:
+CargoTrace includes **28 automated Feature & Unit tests (85 assertions)** verifying lifecycle rules, authorization boundaries, ETA calculations, and API endpoints:
 
 ```bash
 php artisan test
@@ -254,7 +254,7 @@ php artisan test
 2. `EtaDelayCalculationTest`: Tests deterministic ETA delay evaluation (`NONE`, `LOW` 0–6h, `MEDIUM` >6–24h, `HIGH` >24h) and persistence.
 3. `ShipmentLifecycleTest`: Validates sequential state transitions and blocks invalid transitions or reverting from `DELIVERED`.
 4. `MultimodalAndRoleManagementTest`: Verifies Admin CRUD for hubs/carriers/users and **403 Forbidden** enforcement for non-admins.
-5. `AdvancedFeaturesTest`: Tests `CurrencyService`, `/api/currencies`, printable waybills, radar ping simulation, configurable delay thresholds, and automatic weight/carrier valuation calculation.
+5. `AdvancedFeaturesTest`: Tests `CurrencyService`, `/api/currencies`, printable waybills, radar ping simulation, configurable delay thresholds, automatic weight/carrier valuation calculation, and directory filters/sorting.
 
 ---
 

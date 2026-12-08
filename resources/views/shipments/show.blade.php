@@ -251,7 +251,7 @@
                         </span>
                     </div>
                     <div class="text-[11px] text-stone-400 font-mono">
-                        OpenStreetMap &bull; Zero Watermark
+                        Leaflet.js &bull; &copy; OpenStreetMap Contributors
                     </div>
                 </div>
             </div>
@@ -656,18 +656,19 @@
             centerLng = routePoints[0].lng;
         }
 
-        // Initialize Map with attributionControl: false (no watermark)
+        // Initialize Map with OpenStreetMap attribution
         const map = L.map('shipment-map', {
             zoomControl: true,
             scrollWheelZoom: false,
-            attributionControl: false // Suppress Leaflet watermark / attribution control
+            attributionControl: true
         }).setView([centerLat, centerLng], 6);
 
         window.shipmentLeafletMap = map;
 
-        // Clean OpenStreetMap tile layer
+        // OpenStreetMap tile layer with required attribution
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
         }).addTo(map);
 
         // Custom Modal Hub & Checkpoint Marker Icons

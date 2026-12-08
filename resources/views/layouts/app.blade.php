@@ -75,7 +75,11 @@
             z-index: 10;
         }
         .leaflet-control-attribution {
-            display: none !important;
+            font-size: 10px !important;
+            background: rgba(255, 255, 255, 0.85) !important;
+            color: #57534E !important;
+            padding: 1px 6px !important;
+            border-radius: 6px 0 0 0 !important;
         }
         ::-webkit-scrollbar {
             width: 6px;

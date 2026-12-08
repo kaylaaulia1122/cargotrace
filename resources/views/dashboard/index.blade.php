@@ -392,12 +392,13 @@
             dashMap = L.map('multimodal-network-map', {
                 zoomControl: true,
                 scrollWheelZoom: false,
-                attributionControl: false
+                attributionControl: true
             }).setView([-2.2, 110.0], 5);
 
-            // Clean OpenStreetMap Tiles
+            // OpenStreetMap Tiles with required ODbL Attribution
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 18,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
             }).addTo(dashMap);
 
             // 1. Plot all Hub Markers (Bandara, Pelabuhan, Cargo Darat)

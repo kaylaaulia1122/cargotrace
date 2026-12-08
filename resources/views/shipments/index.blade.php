@@ -24,44 +24,109 @@
 
     <!-- Filter & Search Toolbar Card -->
     <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm">
-        <form method="GET" action="{{ route('shipments.index') }}" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
-            <!-- Search Text -->
-            <div class="relative md:col-span-2">
-                <input type="text" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search tracking #, reference, cargo..."
-                    class="w-full pl-9 pr-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
-                <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5 pointer-events-none"></i>
+        <form method="GET" action="{{ route('shipments.index') }}" class="space-y-3">
+            <!-- Row 1: Search, Status, Carrier, Delay, Sort Field -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                <!-- Search Text -->
+                <div class="relative lg:col-span-2">
+                    <input type="text" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Search tracking #, reference, cargo, client..."
+                        class="w-full pl-9 pr-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                    <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-2.5 pointer-events-none"></i>
+                </div>
+
+                <!-- Status Filter -->
+                <div>
+                    <select name="status" class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                        <option value="">All Statuses</option>
+                        @foreach (['CREATED', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'] as $st)
+                        <option value="{{ $st }}" {{ ($filters['status'] ?? '') === $st ? 'selected' : '' }}>{{ $st }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Carrier Filter -->
+                <div>
+                    <select name="carrier_id" class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                        <option value="">All Carriers</option>
+                        @foreach ($carriers as $c)
+                        <option value="{{ $c->id }}" {{ ($filters['carrier_id'] ?? '') == $c->id ? 'selected' : '' }}>
+                            [{{ $c->type }}] {{ $c->name }}
+                        </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Delay Status Filter -->
+                <div>
+                    <select name="is_delayed" class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                        <option value="">All Schedules</option>
+                        <option value="1" {{ ($filters['is_delayed'] ?? '') === '1' ? 'selected' : '' }}>Delayed Only</option>
+                        <option value="0" {{ ($filters['is_delayed'] ?? '') === '0' ? 'selected' : '' }}>On-Time Only</option>
+                    </select>
+                </div>
+
+                <!-- Sort Field -->
+                <div>
+                    <select name="sort_by" class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                        <option value="created_at" {{ ($filters['sort_by'] ?? 'created_at') === 'created_at' ? 'selected' : '' }}>Sort: Created Date</option>
+                        <option value="expected_departure" {{ ($filters['sort_by'] ?? '') === 'expected_departure' ? 'selected' : '' }}>Sort: Departure</option>
+                        <option value="expected_arrival" {{ ($filters['sort_by'] ?? '') === 'expected_arrival' ? 'selected' : '' }}>Sort: Expected ETA</option>
+                        <option value="total_weight_kg" {{ ($filters['sort_by'] ?? '') === 'total_weight_kg' ? 'selected' : '' }}>Sort: Weight (kg)</option>
+                        <option value="status" {{ ($filters['sort_by'] ?? '') === 'status' ? 'selected' : '' }}>Sort: Status</option>
+                    </select>
+                </div>
             </div>
 
-            <!-- Status Filter -->
-            <div>
-                <select name="status" class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
-                    <option value="">All Statuses</option>
-                    @foreach (['CREATED', 'BOOKED', 'PICKED_UP', 'IN_TRANSIT', 'DELIVERED'] as $st)
-                    <option value="{{ $st }}" {{ ($filters['status'] ?? '') === $st ? 'selected' : '' }}>{{ $st }}</option>
-                    @endforeach
-                </select>
-            </div>
+            <!-- Row 2: Origin, Destination, Date Range, Sort Direction, Actions -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-3 border-t border-stone-100 items-center">
+                <div>
+                    <select name="origin_id" class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                        <option value="">All Origins</option>
+                        @foreach ($locations as $loc)
+                        <option value="{{ $loc->id }}" {{ ($filters['origin_id'] ?? '') == $loc->id ? 'selected' : '' }}>
+                            [{{ $loc->code }}] {{ $loc->city }}
+                        </option>
+                        @endforeach
+                    </select>
+                </div>
 
-            <!-- Carrier Filter -->
-            <div>
-                <select name="carrier_id" class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
-                    <option value="">All Carriers</option>
-                    @foreach ($carriers as $c)
-                    <option value="{{ $c->id }}" {{ ($filters['carrier_id'] ?? '') == $c->id ? 'selected' : '' }}>
-                        [{{ $c->type }}] {{ $c->name }}
-                    </option>
-                    @endforeach
-                </select>
-            </div>
+                <div>
+                    <select name="destination_id" class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                        <option value="">All Destinations</option>
+                        @foreach ($locations as $loc)
+                        <option value="{{ $loc->id }}" {{ ($filters['destination_id'] ?? '') == $loc->id ? 'selected' : '' }}>
+                            [{{ $loc->code }}] {{ $loc->city }}
+                        </option>
+                        @endforeach
+                    </select>
+                </div>
 
-            <!-- Action Buttons -->
-            <div class="flex items-center gap-2">
-                <button type="submit" class="flex-grow inline-flex justify-center items-center px-4 py-2 text-xs font-bold text-white bg-stone-900 hover:bg-stone-800 rounded-xl transition-colors">
-                    Filter
-                </button>
-                <a href="{{ route('shipments.index') }}" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl border border-stone-200 hover:bg-stone-50 transition-colors" title="Reset Filters">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                </a>
+                <div>
+                    <input type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}" title="Departure From"
+                        class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                </div>
+
+                <div>
+                    <input type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}" title="Departure To"
+                        class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                </div>
+
+                <div>
+                    <select name="sort_order" class="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                        <option value="desc" {{ ($filters['sort_order'] ?? 'desc') === 'desc' ? 'selected' : '' }}>Order: Descending</option>
+                        <option value="asc" {{ ($filters['sort_order'] ?? '') === 'asc' ? 'selected' : '' }}>Order: Ascending</option>
+                    </select>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="flex-grow inline-flex justify-center items-center px-4 py-2 text-xs font-bold text-white bg-stone-900 hover:bg-stone-800 rounded-xl transition-colors">
+                        Filter
+                    </button>
+                    <a href="{{ route('shipments.index') }}" class="p-2 text-stone-400 hover:text-stone-700 rounded-xl border border-stone-200 hover:bg-stone-50 transition-colors" title="Reset Filters">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </a>
+                </div>
             </div>
         </form>
     </div>

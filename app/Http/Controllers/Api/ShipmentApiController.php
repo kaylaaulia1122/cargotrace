@@ -31,7 +31,11 @@ class ShipmentApiController extends Controller
     {
         $this->authorize('viewAny', Shipment::class);
 
-        $filters = $request->only(['search', 'status', 'carrier_id', 'is_delayed', 'origin_id', 'destination_id', 'sort_by', 'sort_order']);
+        $filters = $request->only([
+            'search', 'status', 'carrier_id', 'is_delayed',
+            'origin_id', 'destination_id', 'date_from', 'date_to',
+            'sort_by', 'sort_order',
+        ]);
         $perPage = min((int) $request->input('per_page', 15), 100);
 
         $shipments = $this->shipmentService->getShipmentsForUser($request->user(), $filters, $perPage);

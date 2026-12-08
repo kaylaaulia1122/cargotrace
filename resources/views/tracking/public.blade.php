@@ -215,13 +215,14 @@
         const map = L.map('shipment-map', {
             zoomControl: true,
             scrollWheelZoom: false,
-            attributionControl: false
+            attributionControl: true
         }).setView([routePoints[0].lat, routePoints[0].lng], 6);
 
         window.publicLeafletMap = map;
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 18,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
         }).addTo(map);
 
         const latLngs = [];

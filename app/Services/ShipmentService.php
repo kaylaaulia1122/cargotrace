@@ -63,7 +63,7 @@ class ShipmentService
         }
 
         if (isset($filters['is_delayed']) && $filters['is_delayed'] !== '') {
-            $query->where('is_delayed', (bool) $filters['is_delayed']);
+            $query->where('is_delayed', filter_var($filters['is_delayed'], FILTER_VALIDATE_BOOLEAN));
         }
 
         if (!empty($filters['origin_id'])) {
@@ -72,6 +72,14 @@ class ShipmentService
 
         if (!empty($filters['destination_id'])) {
             $query->where('destination_location_id', $filters['destination_id']);
+        }
+
+        if (!empty($filters['date_from'])) {
+            $query->whereDate('expected_departure', '>=', $filters['date_from']);
+        }
+
+        if (!empty($filters['date_to'])) {
+            $query->whereDate('expected_departure', '<=', $filters['date_to']);
         }
 
         $sortField = $filters['sort_by'] ?? 'created_at';
