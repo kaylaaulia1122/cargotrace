@@ -1,14 +1,15 @@
 # CargoTrace — Global Multimodal Shipment Visibility & Tracking Platform
 
 [![Laravel 11/12](https://img.shields.io/badge/Laravel-11%2F12-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
-[![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
-[![OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap%20(No%20Watermark)-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org)
-[![Multi-Currency](https://img.shields.io/badge/Multi--Currency-USD%20%7C%20IDR%20%7C%20SGD%20%7C%20EUR-F59E0B?style=for-the-badge)](https://cargotrace.com)
-[![Automated Tests](https://img.shields.io/badge/Automated%20Tests-26%20Passing-10B981?style=for-the-badge&logo=checkmarx&logoColor=white)](#automated-test-suite)
-[![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](#docker-containerization)
+[![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
+[![OpenStreetMap](https://img.shields.io/badge/Maps-OpenStreetMap%20(Leaflet)-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org)
+[![Multi-Currency](https://img.shields.io/badge/Multi--Currency-200%2B%20Rates%20(Frankfurter)-F59E0B?style=for-the-badge)](https://api.frankfurter.dev)
+[![Automated Tests](https://img.shields.io/badge/Automated%20Tests-27%20Passing-10B981?style=for-the-badge&logo=checkmarx&logoColor=white)](#9-automated-test-suite)
+[![Docker Ready](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](#7-installation--local-setup)
 
 > **UAS Final Project Portfolio — Web Programming 2**  
-> Built as a professional software engineering portfolio demonstrating Domain-Driven Design, Service Layer Architecture, Multimodal Logistics Visibility (Air, Sea, Land), Append-Only Tracking Event Sinks, Deterministic ETA & Delay Classification, and Role-Based Access Control (RBAC).
+> **Live Deployment:** [http://cargotrace.infy.click](http://cargotrace.infy.click)  
+> Built as a software engineering portfolio demonstrating Domain-Driven Service Layer Architecture, Multimodal Logistics Visibility (Air, Sea, Land), Append-Only Tracking Event Sinks, Deterministic ETA & Delay Classification, Role-Based Access Control (RBAC), and Multi-API Integration.
 
 ---
 
@@ -21,13 +22,13 @@
 
 ### The CargoTrace Solution
 * **Unified Multimodal Orchestration:** Positions and monitors consignments across three distinct freight corridors:
-  * ✈ **Jalur Udara (Air):** International & domestic airport hubs (Bandara).
-  * ⚓ **Jalur Laut (Maritime Sea):** Deepwater cargo container ports (Pelabuhan).
-  * 🚚 **Jalur Darat (Overland Freight):** Inland intermodal dry ports and cargo terminals (Cargo Darat).
+  * **Air Corridor (`AIR`):** International & domestic airport hubs (Bandara) — Standard valuation rate `$8.50/kg`.
+  * **Sea Corridor (`SEA`):** Deepwater cargo container ports (Pelabuhan) — Standard valuation rate `$1.50/kg`.
+  * **Land Corridor (`LAND`):** Inland intermodal dry ports and cargo terminals (Cargo Darat) — Standard valuation rate `$3.00/kg`.
 * **Strict State Machine Lifecycle:** Enforces validated status progression (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`). Terminal status `DELIVERED` is immutable and cannot be reverted.
 * **Append-Only Chronological Tracking Sink:** Checkpoints are never overwritten; each event logs geospatial coordinates, timestamp, actor, and narrative audit notes.
-* **Deterministic Delay Severity Engine:** Compares dynamic Estimated Arrival (`ETA`) against contractual Expected Arrival to classify delay impact (`LOW`: 0–6h, `MEDIUM`: >6–24h, `HIGH`: >24h).
-* **Zero-Watermark OpenStreetMap (OSM) + Open-Meteo Weather API:** Clean geospatial rendering of origin, destination, and waypoints with live ambient atmospheric conditions queried via resilient Laravel HTTP Client (timeout handling + offline failover).
+* **Deterministic Delay Severity Engine:** Compares dynamic Estimated Arrival (`ETA`) against contractual Expected Arrival to classify delay impact (`NONE`, `LOW`: 0–6h, `MEDIUM`: >6–24h, `HIGH`: >24h) with configurable group scenario thresholds.
+* **OpenStreetMap + Open-Meteo Weather API + Frankfurter Currency API:** Clean geospatial rendering of origin, destination, and waypoints (with Fullscreen / Theater View expansion), live ambient atmospheric conditions via resilient Laravel HTTP Client (5s timeout + fallback), and real-time conversion across 200+ world currencies.
 
 ---
 
@@ -58,29 +59,72 @@
    │  ├───────────────────────┤   ├──────────────────────────┤  │
    │  │      EtaService       │   │     ExceptionService     │  │
    │  ├───────────────────────┤   ├──────────────────────────┤  │
-   │  │    WeatherService     │   │     AuditLogService      │  │
+   │  │    WeatherService     │   │     CurrencyService      │  │
+   │  ├───────────────────────┤   ├──────────────────────────┤  │
+   │  │  NotificationService  │   │      AuditLog model      │  │
    │  └───────────────────────┘   └──────────────────────────┘  │
    └───────────────┬─────────────────────────────┬──────────────┘
                    │                             │
                    ▼                             ▼
    ┌──────────────────────────────┐ ┌───────────────────────────┐
-   │   Eloquent ORM / MySQL 8     │ │ External Open-Meteo API   │
-   │   - shipments, locations     │ │ - Weather Telemetry       │
-   │   - tracking_events (append) │ │ - Timeout Failover        │
-   │   - shipment_exceptions      │ └───────────────────────────┘
-   └──────────────────────────────┘
+   │   Eloquent ORM / MySQL 8     │ │ External APIs             │
+   │   - shipments, locations     │ │ - Open-Meteo Weather API  │
+   │   - tracking_events (append) │ │ - Frankfurter Rates API   │
+   │   - shipment_exceptions      │ │ - OpenStreetMap Tiles     │
+   └──────────────────────────────┘ └───────────────────────────┘
 ```
 
-* **Backend:** PHP 8.3+, Laravel 11 / 12 (Service Layer Architecture).
-* **Database:** MySQL 8 (Indexed Foreign Keys, Soft Deletes on master records).
-* **Geospatial Mapping:** Leaflet.js 1.9 + OpenStreetMap standard clean tiles (Suppressed watermark / no banner overlays).
-* **Analytics & Visualization:** Chart.js (Lifecycle distribution, multimodal freight volumes, exception classification).
-* **Design System:** Warm Logistics Palette (Stone-50 `#FAF8F5`, Burnt Terracotta `#C2410C`, Deep Charcoal `#1C1917`).
-* **External Integration:** Open-Meteo Global Meteorological API via Laravel HTTP Client with timeout safeguards.
+* **Backend:** PHP 8.2+ / 8.3+, Laravel 11.57 (Service Layer Architecture + Policy Authorization).
+* **Database:** MySQL 8.0 (Indexed Foreign Keys, Soft Deletes on `shipments`, Append-Only `tracking_events`).
+* **Geospatial Mapping:** Leaflet.js + OpenStreetMap standard tiles with Fullscreen Theater View.
+* **Analytics & UI:** Tailwind CSS, Bootstrap Icons, Chart.js, Lottie Web (`lottie.min.js`).
+* **External Integrations:** Open-Meteo Meteorological API & Frankfurter Global Currency API (`https://api.frankfurter.dev/v2/rates?base=USD`) via Laravel HTTP Client with timeout & cache failover.
 
 ---
 
-## 3. Multimodal Network Master Hubs (Bandara, Pelabuhan, Cargo Darat)
+## 3. Entity-Relationship Diagram (ERD) & Data Dictionary
+
+### Physical Database Schema (`cargotrace_db`)
+
+![CargoTrace Database ERD](docs/erd-cargotrace.jpg)
+
+### Logical Relational Diagram (Mermaid)
+
+```mermaid
+erDiagram
+    users ||--o{ shipments : "owns (customer_id) / creates (created_by)"
+    users ||--o{ tracking_events : "records (created_by)"
+    users ||--o{ shipment_exceptions : "reports / resolves"
+    users ||--o{ notifications : "receives (user_id)"
+    users ||--o{ audit_logs : "triggers (user_id)"
+    carriers ||--o{ shipments : "transports (carrier_id)"
+    locations ||--o{ shipments : "origin (origin_location_id)"
+    locations ||--o{ shipments : "destination (destination_location_id)"
+    locations ||--o{ tracking_events : "checkpoint hub (location_id)"
+    shipments ||--o{ shipment_items : "contains (hasMany)"
+    shipments ||--o{ tracking_events : "chronological history (hasMany)"
+    shipments ||--o{ shipment_exceptions : "operational issues (hasMany)"
+    shipments ||--o{ notifications : "triggers alerts (hasMany)"
+    tracking_events ||--o{ shipment_exceptions : "linked event (optional)"
+```
+
+### Data Dictionary & Cardinality Rationale
+
+| Table | Primary Key | Key Relationships (Cardinality) | Purpose & Design Decision |
+| :--- | :--- | :--- | :--- |
+| `users` | `id` | `hasMany` `shipments`, `notifications`, `audit_logs` | Stores accounts and RBAC roles (`admin`, `staff`, `customer`) with bcrypt-hashed passwords. |
+| `carriers` | `id` | `hasMany` `shipments` | Master freight operators across `AIR`, `SEA`, and `LAND` modes; defines per-kg freight valuation rates. |
+| `locations` | `id` | `hasMany` `shipments` (origin/destination), `tracking_events` | Master airport, seaport, and dry-port coordinates (`latitude`, `longitude`, `timezone`). |
+| `shipments` | `id` | `belongsTo` `user`, `carrier`, `origin`, `destination`; `hasMany` `items`, `trackingEvents`, `exceptions` | Core consignment table (`tracking_number` unique `CT-YYYYMM-XXXXXX`), lifecycle status, ETA/delay flags, and soft deletes. |
+| `shipment_items` | `id` | `belongsTo` `shipment` | Customs manifest line items (`description`, `quantity`, `weight_kg`, `package_type`, `hs_code`, `value_amount`). |
+| `tracking_events` | `id` | `belongsTo` `shipment`, `location`, `creator` | **Immutable append-only** chronological history; `hasMany` preserves full audit trail instead of overwriting previous states. |
+| `shipment_exceptions` | `id` | `belongsTo` `shipment`, `trackingEvent`, `reporter`, `resolver` | Incident records (`CUSTOMS_HOLD`, `WEATHER_DELAY`, `PORT_CONGESTION`, `DAMAGED`, `MISROUTED`, `DOCUMENTATION_ISSUE`) with severity (`LOW`–`CRITICAL`) and resolution lifecycle (`OPEN`, `INVESTIGATING`, `RESOLVED`). |
+| `notifications` | `id` | `belongsTo` `user`, `shipment` | Role-scoped in-app notifications (`title`, `message`, `type`, `is_read`, `read_at`, `link_url`). |
+| `audit_logs` | `id` | `belongsTo` `user` | Security & governance log capturing actor, action, entity, `old_values`, `new_values`, IP, and user agent. |
+
+---
+
+## 4. Multimodal Network Master Hubs (Bandara, Pelabuhan, Cargo Darat)
 
 | Corridor Mode | Hub Code | Facility Name | Location / City | Real Coordinates (Lat, Lng) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -102,32 +146,35 @@
 
 ---
 
-## 4. User Roles & Security Access Matrix
+## 5. User Roles & Security Access Matrix
+
+All authorization rules are enforced server-side via `EnsureUserHasRole` middleware, `Shipment::scopeForUser()`, and `ShipmentPolicy`:
 
 | Feature / Resource | Administrator (`admin`) | Logistics Staff (`staff`) | Shipper Client (`customer`) |
 | :--- | :---: | :---: | :---: |
-| **Access Own Shipments** | ✅ Full | ✅ Full | ✅ Allowed (Scoped to tenant ID) |
-| **Access Other Customers' Shipments** | ✅ Full | ✅ Full | ❌ **403 Forbidden** (Server-side Policy) |
-| **Create & Update Shipments** | ✅ Allowed | ✅ Allowed | ❌ **403 Forbidden** |
-| **Append Tracking Checkpoints** | ✅ Allowed | ✅ Allowed | ❌ **403 Forbidden** |
-| **Report & Resolve Exceptions** | ✅ Allowed | ✅ Allowed | ❌ Read-only for own shipments |
-| **Manage Hubs & Locations** | ✅ Full CRUD | 👁️ Read-Only | ❌ No Access |
-| **Manage Carriers** | ✅ Full CRUD | 👁️ Read-Only | ❌ No Access |
-| **User Role Assignment (RBAC)** | ✅ Full CRUD | ❌ **403 Forbidden** | ❌ **403 Forbidden** |
-| **System Audit Trail Log** | ✅ Allowed | ❌ **403 Forbidden** | ❌ **403 Forbidden** |
+| **Access Own Shipments** | Full | Full | Allowed (Scoped to `customer_id`) |
+| **Access Other Customers' Shipments** | Full | Full | **403 Forbidden** (Server-side Policy) |
+| **Create & Update Shipments** | Allowed | Allowed | **403 Forbidden** |
+| **Delete Shipments** | Allowed | **403 Forbidden** | **403 Forbidden** |
+| **Append Tracking Checkpoints & Radar Ping** | Allowed | Allowed | **403 Forbidden** |
+| **Report & Resolve Exceptions** | Allowed | Allowed | Read-only for own shipments |
+| **Manage Hubs & Locations** | Full CRUD | Read-Only (Web) | **403 Forbidden** |
+| **Manage Carriers** | Full CRUD | Read-Only (Web) | **403 Forbidden** |
+| **User Role Assignment (RBAC)** | Full CRUD | **403 Forbidden** | **403 Forbidden** |
+| **System Audit Trail Log** | Allowed | **403 Forbidden** | **403 Forbidden** |
 
 ---
 
-## 5. Demonstration Accounts
+## 6. Demonstration Accounts
 
-All demonstration user accounts share the default password: `password`
+All seeded demonstration accounts share the password: `password`
 
 * **Administrator:**
   * Email: `admin@cargotrace.com`
-  * Role: `admin` (Full system governance, master data, audit logs)
+  * Role: `admin` (Full system governance, master hubs/carriers, user roles, audit logs)
 * **Logistics Operator:**
   * Email: `staff@cargotrace.com`
-  * Role: `staff` (Operational control, shipment creation, tracking events, exceptions)
+  * Role: `staff` (Operational control, shipment creation, tracking events, radar ping, exception management)
 * **Shipper Customer 1 (PT Nusantara Jaya Mandiri):**
   * Email: `customer@cargotrace.com`
   * Role: `customer` (Assigned Air Consignment `CT-202611-AIR01` & Sea Freight `CT-202611-SEA02`)
@@ -140,27 +187,30 @@ All demonstration user accounts share the default password: `password`
 
 ---
 
-## 6. Installation & Local Setup
+## 7. Installation & Local Setup
 
 ### Prerequisites
-* PHP 8.3+ with `pdo_mysql`, `curl`, `mbstring`, `openssl`
+* PHP 8.2+ with `pdo_mysql`, `curl`, `mbstring`, `openssl`, `gd`
 * Composer 2+
-* MySQL 8.0+
+* MySQL 8.0+ (or SQLite for quick testing)
 
 ### Setup Instructions
 ```bash
 # 1. Clone repository & enter workspace
-git clone <repository_url> cargotrace
+git clone https://github.com/kaylaaulia1122/cargotrace.git
 cd cargotrace
 
 # 2. Install PHP Composer dependencies
 composer install
 
 # 3. Environment configuration
-copy .env.example .env
+cp .env.example .env
 php artisan key:generate
 
 # 4. Configure MySQL database in .env
+# DB_CONNECTION=mysql
+# DB_HOST=127.0.0.1
+# DB_PORT=3306
 # DB_DATABASE=cargotrace_db
 # DB_USERNAME=root
 # DB_PASSWORD=
@@ -175,114 +225,87 @@ php artisan test
 php artisan serve
 ```
 
-Access the application in your browser at: `http://127.0.0.1:8000`
+Access the application in your browser at: `http://127.0.0.1:8000`  
+Docker setup is also included via `Dockerfile`, `docker-compose.yml`, and CI pipeline `.github/workflows/ci.yml`.
 
 ---
 
-## 7. Advanced Features & Multi-Currency Engine (Non-Mandatory Highlights)
+## 8. Key & Advanced Features
 
-Beyond the baseline requirements, CargoTrace incorporates industry-standard advanced features that dramatically enhance software engineering rigor and examiner scoring:
-
-### 💱 1. Multi-Currency Valuation System (`CurrencyService`)
-* **Supported Currencies:** `USD` ($ - Base), `IDR` (Rp - Indonesian Rupiah), `SGD` (S$ - Singapore Dollar), `EUR` (€ - Euro), `MYR` (RM - Malaysian Ringgit).
-* **Dynamic Conversion:** Users can switch their active reporting currency from the header navbar. Cargo item valuations and declared customs totals dynamically convert and format using real-time calculation and fallback exchange rates.
-* **REST API Support:** `GET /api/currencies` returns live supported currencies, rates, and active user valuation.
-
-### 📄 2. Digital Cargo Documents & Printable Waybills (e-AWB & B/L)
-* Printable, print-stylesheet optimized documents (`GET /shipments/{id}/waybill`) adapted to corridor mode:
-  * **Jalur Udara:** Standard IATA-compliant **Air Cargo Waybill (e-AWB)**.
-  * **Jalur Laut:** FIATA/IMO-compliant **Multimodal Ocean Bill of Lading (B/L)**.
-  * **Jalur Darat:** **Surat Jalan Pengiriman Kargo Darat (Overland Freight Consignment Note)**.
-* Includes barcode mockups, customs declared values in both Base USD and converted currency, handler sign-off blocks, and verification seals.
-
-### 📡 3. Simulated IoT GPS Radar Ping Generator
-* Located on the shipment tracking view for Staff/Admin: **"Simulate Radar Ping"** button.
-* Automatically nudges current shipment coordinates 25% closer towards the destination along the active corridor, creates an immutable append-only `TrackingEvent` (`event_type = 'TELEMETRY_RADAR_PING'`), and queries live Open-Meteo weather conditions at the newly updated GPS coordinates.
-
-### 📧 4. Automated Critical Email Notification Simulation
-* When an operational exception (such as `CUSTOMS_HOLD` or `HIGH` severity delay) is logged, an automated priority notification email is safely dispatched to the consignee's registered email address.
-
-### ⚙️ 5. Configurable Scenario Delay Thresholds
-* Slide 20 & 23 scenario adaptability: Exam thresholds (e.g., Group A: 12h, Group B: 18h, Group C: 24h) are configurable via `EtaService::setThresholds()` and persist across runtime calculations.
-
-### 🐳 6. Docker Containerization & GitHub Actions CI/CD
-* Includes production/development `Dockerfile`, `docker-compose.yml` (App, Nginx, MySQL), and `.github/workflows/ci.yml` automating tests on push/pull requests.
+1. **Multi-Currency Valuation Engine (`CurrencyService`):** Dynamically pulls 200+ live global exchange rates from the Frankfurter API (`https://api.frankfurter.dev/v2/rates?base=USD`) with 12-hour caching and offline fallback rates.
+2. **Automatic Weight & Carrier Valuation Sync:** Creating a shipment automatically syncs `total_weight_kg` to the first Customs Manifest item and calculates default USD valuation based on carrier transport mode (`AIR`: `$8.50/kg`, `LAND`: `$3.00/kg`, `SEA`: `$1.50/kg`), while allowing manual overrides.
+3. **Digital Printable Consignment Documents (`GET /shipments/{id}/waybill`):** Mode-specific Air Waybill (e-AWB), Ocean Bill of Lading (B/L), and Overland Surat Jalan with base USD and converted currency totals.
+4. **Simulated IoT GPS Radar Ping (`POST /shipments/{id}/simulate-ping`):** Advances cargo coordinates along the route corridor, appends an immutable `TELEMETRY_RADAR_PING` event, and fetches updated Open-Meteo ambient weather conditions.
+5. **Role-Based Notification Center (`/notifications`):** In-app notification bell & dropdown dispatching targeted operational alerts to Admin, Staff, and owning Customers.
+6. **Fullscreen Map Inspection ("Perluas Peta"):** Interactive Leaflet OpenStreetMap views on Dashboard, Shipment Detail, Hubs Directory, and Public Tracking support theater-view expansion (`Escape` to close).
 
 ---
 
-## 8. Automated Test Suite
+## 9. Automated Test Suite
 
-CargoTrace features **26 automated Feature & Unit tests (78 assertions)** verifying critical business logic and security policies:
+CargoTrace includes **27 automated Feature & Unit tests (81 assertions)** verifying lifecycle rules, authorization boundaries, ETA calculations, and API endpoints:
 
 ```bash
 php artisan test
 ```
 
 ### Test Coverage Highlights:
-1. `CustomerAuthorizationTest`:
-   * Verifies customer can view their own consignments.
-   * Asserts HTTP **403 Forbidden** when customer attempts to access other tenants' consignments via Web and REST API.
-   * Asserts HTTP **403 Forbidden** when customer attempts to create shipments.
-   * Confirms staff and admin have global operational access.
-2. `EtaDelayCalculationTest`:
-   * Tests deterministic ETA vs Expected Arrival logic.
-   * Verifies delay severity classification (`NONE`, `LOW` 0–6h, `MEDIUM` 6–24h, `HIGH` >24h).
-   * Verifies recalculation and persistence of delay attributes.
-3. `ShipmentLifecycleTest`:
-   * Validates sequential state machine transitions (`CREATED` &rarr; `BOOKED` &rarr; `PICKED_UP` &rarr; `IN_TRANSIT` &rarr; `DELIVERED`).
-   * Blocks illegal skipping transitions.
-   * Validates that terminal status `DELIVERED` is strictly immutable.
-4. `MultimodalAndRoleManagementTest`:
-   * Verifies Admin can create and manage Bandara, Pelabuhan, and Cargo Darat.
-   * Confirms Customers cannot access master data management routes.
-   * Confirms Admin can update user roles while non-admins receive HTTP **403 Forbidden**.
-5. `AdvancedFeaturesTest`:
-   * Tests `CurrencyService` multi-currency conversions and session switching.
-   * Verifies REST API `/api/currencies` endpoint.
-   * Verifies access to printable digital cargo waybills (AWB / B/L).
-   * Tests real-time radar telemetry ping generator.
-   * Verifies configurable scenario delay thresholds in `EtaService`.
+1. `CustomerAuthorizationTest`: Verifies tenant isolation on both Web and API (HTTP **403 Forbidden** for unauthorized access).
+2. `EtaDelayCalculationTest`: Tests deterministic ETA delay evaluation (`NONE`, `LOW` 0–6h, `MEDIUM` >6–24h, `HIGH` >24h) and persistence.
+3. `ShipmentLifecycleTest`: Validates sequential state transitions and blocks invalid transitions or reverting from `DELIVERED`.
+4. `MultimodalAndRoleManagementTest`: Verifies Admin CRUD for hubs/carriers/users and **403 Forbidden** enforcement for non-admins.
+5. `AdvancedFeaturesTest`: Tests `CurrencyService`, `/api/currencies`, printable waybills, radar ping simulation, configurable delay thresholds, and automatic weight/carrier valuation calculation.
 
 ---
 
-## 9. REST API Reference
+## 10. REST API Reference & Postman Collection
 
-Authentication is powered by **Laravel Sanctum**. Include bearer token in header: `Authorization: Bearer <token>`
+* **Postman Collection:** Import [`docs/CargoTrace_Postman_Collection.json`](docs/CargoTrace_Postman_Collection.json) into Postman and set `base_url` + bearer `token`.
+* **Authentication:** Powered by **Laravel Sanctum** (`Authorization: Bearer <token>`).
 
-| Method | Endpoint | Description | Status Codes |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/register` | Register new user account | `201`, `422` |
-| `POST` | `/api/login` | Authenticate and issue Sanctum token | `200`, `401` |
-| `POST` | `/api/logout` | Revoke current user token | `200`, `401` |
-| `GET` | `/api/user` | Retrieve authenticated profile | `200`, `401` |
-| `GET` | `/api/shipments` | List shipments (scoped by role) | `200`, `401` |
-| `POST` | `/api/shipments` | Create consignment (Staff/Admin) | `201`, `403`, `422` |
-| `GET` | `/api/shipments/{id}` | Show consignment details | `200`, `403`, `404` |
-| `PUT/PATCH` | `/api/shipments/{id}` | Update consignment (Staff/Admin) | `200`, `403`, `422` |
-| `DELETE` | `/api/shipments/{id}` | Delete consignment (Admin only) | `200`, `403`, `404` |
-| `GET` | `/api/shipments/{id}/tracking` | List append-only tracking events | `200`, `403`, `404` |
-| `POST` | `/api/shipments/{id}/tracking` | Append new telemetry checkpoint | `201`, `403`, `422` |
-| `GET` | `/api/shipments/{id}/exceptions`| List active exceptions | `200`, `403`, `404` |
-| `POST` | `/api/shipments/{id}/exceptions`| Report operational exception | `201`, `403`, `422` |
-| `PATCH` | `/api/exceptions/{id}` | Resolve exception status | `200`, `403`, `422` |
-| `GET` | `/api/carriers` | List master freight carriers | `200`, `401` |
-| `POST` | `/api/carriers` | Register carrier (Staff/Admin) | `201`, `403`, `422` |
-| `GET` | `/api/locations` | List master hubs (Air, Sea, Land) | `200`, `401` |
-| `POST` | `/api/locations` | Register hub (Staff/Admin) | `201`, `403`, `422` |
-
----
-
-## 10. Attributions & External Services
-
-* **Framework:** [Laravel](https://laravel.com) (MIT License)
-* **Geospatial Tiles:** [OpenStreetMap](https://www.openstreetmap.org/copyright) (Clean OSM Standard Tiles, ODbL)
-* **Mapping Library:** [Leaflet.js](https://leafletjs.com) (BSD 2-Clause License)
-* **Meteorological API:** [Open-Meteo](https://open-meteo.com) (Non-commercial Open Data License)
-* **Charts:** [Chart.js](https://www.chartjs.org) (MIT License)
-* **Iconography:** [Lucide Icons](https://lucide.dev) (ISC License)
+| Method | Endpoint | Description | Access | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/register` | Register new customer account | Public | `201`, `422` |
+| `POST` | `/api/login` | Authenticate and issue Sanctum token | Public | `200`, `401`, `422` |
+| `POST` | `/api/logout` | Revoke current user token | Auth | `200`, `401` |
+| `GET` | `/api/user` | Retrieve authenticated profile | Auth | `200`, `401` |
+| `GET` | `/api/currencies` | List supported currencies & active rate | Public | `200` |
+| `GET` | `/api/shipments` | List shipments (paginated, scoped by role) | Auth | `200`, `401` |
+| `POST` | `/api/shipments` | Create consignment | Staff / Admin | `201`, `403`, `422` |
+| `GET` | `/api/shipments/{id}` | Show consignment details | Owner / Staff / Admin | `200`, `403`, `404` |
+| `PUT/PATCH` | `/api/shipments/{id}` | Update consignment | Staff / Admin | `200`, `403`, `404`, `422` |
+| `DELETE` | `/api/shipments/{id}` | Delete consignment | Admin Only | `200`, `403`, `404` |
+| `GET` | `/api/shipments/{id}/tracking` | List append-only tracking events | Owner / Staff / Admin | `200`, `403`, `404` |
+| `POST` | `/api/shipments/{id}/tracking` | Append new telemetry checkpoint | Staff / Admin | `201`, `403`, `422` |
+| `GET` | `/api/shipments/{id}/exceptions` | List shipment exceptions | Owner / Staff / Admin | `200`, `403`, `404` |
+| `POST` | `/api/shipments/{id}/exceptions` | Report operational exception | Staff / Admin | `201`, `403`, `422` |
+| `PATCH` | `/api/exceptions/{id}` | Resolve or update exception status | Staff / Admin | `200`, `403`, `422` |
+| `GET` | `/api/carriers` | List master freight carriers | Auth | `200`, `401` |
+| `POST` | `/api/carriers` | Register carrier | Admin Only | `201`, `403`, `422` |
+| `GET` | `/api/locations` | List master hubs (Air, Sea, Land) | Auth | `200`, `401` |
+| `POST` | `/api/locations` | Register hub | Admin Only | `201`, `403`, `422` |
 
 ---
 
-## 11. License & Academic Integrity
+## 11. Known Limitations & Future Work
 
-Developed for the **UAS Web Programming 2 Examination**. All business rules, service layer abstractions, state transition validators, delay algorithms, and access controls were authored specifically for this project.
+* **Simulated Telemetry & Weather Non-Prediction:** GPS radar pings and synthetic coordinates simulate physical movement for demonstration; Open-Meteo ambient weather data provides situational awareness rather than predictive ML delay modeling.
+* **Shared Hosting Cron Constraints:** When deployed on free shared hosting (InfinityFree), currency rate refreshes and weather lookups execute on-demand with local caching instead of background queue workers.
+* **Future Enhancements:** Real-time AIS/ADS-B webhook integration, WhatsApp/SMTP production mail gateway alerts, and Excel (`.xlsx`) manifest exports.
+
+---
+
+## 12. Attributions & External Services
+
+* **Backend Framework:** [Laravel](https://laravel.com) (MIT License)
+* **Styling & Iconography:** [Tailwind CSS](https://tailwindcss.com) (MIT License), [Bootstrap Icons](https://icons.getbootstrap.com) (MIT License), [Lucide Icons](https://lucide.dev) (ISC License)
+* **Mapping & Geospatial Tiles:** [Leaflet.js](https://leafletjs.com) (BSD 2-Clause License) & [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL)
+* **Meteorological Telemetry:** [Open-Meteo Weather API](https://open-meteo.com) (Open Data)
+* **Foreign Exchange Rates:** [Frankfurter Currency API](https://www.frankfurter.app) (European Central Bank Open Data)
+* **Charts & Motion:** [Chart.js](https://www.chartjs.org) (MIT License) & [Lottie Web](https://github.com/airbnb/lottie-web) (MIT License)
+
+---
+
+## 13. License & Academic Integrity
+
+Developed for the **UAS Web Programming 2 Examination** (Program Studi Sistem Informasi, Universitas Malikussaleh). All business rules, service layer abstractions, state transition validators, delay algorithms, and access controls were authored specifically for this project.

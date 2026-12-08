@@ -1,0 +1,379 @@
+{
+  "info": {
+    "name": "CargoTrace REST API Collection",
+    "description": "Official Postman Collection for CargoTrace Global Multimodal Shipment Visibility & Tracking Platform (Laravel Sanctum Bearer Auth).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "shipment_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "exception_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Shipper\",\n  \"email\": \"demoshipper@example.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\",\n  \"company_name\": \"PT Logistik Nusantara\",\n  \"phone\": \"+628123456789\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login (Issue Sanctum Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"staff@cargotrace.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user"]
+            }
+          }
+        },
+        {
+          "name": "Logout (Revoke Token)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shipments",
+      "item": [
+        {
+          "name": "List Shipments (Paginated & Filtered)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/shipments?per_page=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "shipments"],
+              "query": [{ "key": "per_page", "value": "10" }]
+            }
+          }
+        },
+        {
+          "name": "Create Shipment (Staff / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_id\": 3,\n  \"carrier_id\": 1,\n  \"origin_location_id\": 1,\n  \"destination_location_id\": 3,\n  \"cargo_type\": \"Precision Electronics\",\n  \"total_weight_kg\": 250.0,\n  \"total_volume_cbm\": 2.4,\n  \"expected_departure\": \"2026-12-09 08:00:00\",\n  \"expected_arrival\": \"2026-12-11 16:00:00\",\n  \"items\": [\n    {\n      \"description\": \"Industrial Sensors\",\n      \"quantity\": 5,\n      \"weight_kg\": 250.0,\n      \"package_type\": \"PALLET\",\n      \"hs_code\": \"9031.80.90\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/shipments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "shipments"]
+            }
+          }
+        },
+        {
+          "name": "Show Shipment Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/shipments/{{shipment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "shipments", "{{shipment_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Shipment (Staff / Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Updated handling directive: temperature-controlled container\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/shipments/{{shipment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "shipments", "{{shipment_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Shipment (Admin Only)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/shipments/{{shipment_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "shipments", "{{shipment_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tracking & Exceptions",
+      "item": [
+        {
+          "name": "Get Shipment Tracking Timeline",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/shipments/{{shipment_id}}/tracking",
+              "host": ["{{base_url}}"],
+              "path": ["api", "shipments", "{{shipment_id}}", "tracking"]
+            }
+          }
+        },
+        {
+          "name": "Append Tracking Event (Staff / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_type\": \"BOOKING_CONFIRMED\",\n  \"status\": \"BOOKED\",\n  \"location_name\": \"Soekarno-Hatta Cargo Terminal\",\n  \"latitude\": -6.1275,\n  \"longitude\": 106.6537,\n  \"description\": \"Air waybill confirmed and slot allocated.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/shipments/{{shipment_id}}/tracking",
+              "host": ["{{base_url}}"],
+              "path": ["api", "shipments", "{{shipment_id}}", "tracking"]
+            }
+          }
+        },
+        {
+          "name": "List Shipment Exceptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/shipments/{{shipment_id}}/exceptions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "shipments", "{{shipment_id}}", "exceptions"]
+            }
+          }
+        },
+        {
+          "name": "Report Exception (Staff / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exception_type\": \"CUSTOMS_HOLD\",\n  \"severity\": \"MEDIUM\",\n  \"impact_delay_hours\": 12,\n  \"description\": \"Routine customs manifest verification hold.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/shipments/{{shipment_id}}/exceptions",
+              "host": ["{{base_url}}"],
+              "path": ["api", "shipments", "{{shipment_id}}", "exceptions"]
+            }
+          }
+        },
+        {
+          "name": "Resolve Exception (Staff / Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"resolution_notes\": \"Customs clearance documents verified and cargo released.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/exceptions/{{exception_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "exceptions", "{{exception_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Master Resources & Currencies",
+      "item": [
+        {
+          "name": "Get Supported Currencies (Frankfurter API)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/currencies",
+              "host": ["{{base_url}}"],
+              "path": ["api", "currencies"]
+            }
+          }
+        },
+        {
+          "name": "List Carriers",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/carriers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "carriers"]
+            }
+          }
+        },
+        {
+          "name": "Create Carrier (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"DHL-AIR\",\n  \"name\": \"DHL Global Air Freight\",\n  \"type\": \"AIR\",\n  \"contact_email\": \"ops@dhl-demo.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/carriers",
+              "host": ["{{base_url}}"],
+              "path": ["api", "carriers"]
+            }
+          }
+        },
+        {
+          "name": "List Locations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/locations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "locations"]
+            }
+          }
+        },
+        {
+          "name": "Create Location (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BTH\",\n  \"name\": \"Bandara Internasional Hang Nadim\",\n  \"city\": \"Batam\",\n  \"country\": \"Indonesia\",\n  \"type\": \"AIR\",\n  \"latitude\": 1.1210,\n  \"longitude\": 104.1188\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/locations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "locations"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
