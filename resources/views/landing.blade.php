@@ -262,7 +262,7 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('js/lottie.min.js') }}"></script>
+<script src="/js/lottie.min.js" onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js';"></script>
 <script>
     (function() {
         function initHeroLottie() {
@@ -275,7 +275,7 @@
                     renderer: 'svg',
                     loop: true,
                     autoplay: true,
-                    path: '{{ asset("animations/supply-chain.json") }}',
+                    path: '/animations/supply-chain.json',
                     rendererSettings: {
                         preserveAspectRatio: 'xMidYMid slice',
                         clearCanvas: false,

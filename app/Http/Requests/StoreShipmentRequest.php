@@ -32,7 +32,7 @@ class StoreShipmentRequest extends FormRequest
             'items.*.weight_kg' => ['required', 'numeric', 'min:0.01'],
             'items.*.package_type' => ['nullable', 'string'],
             'items.*.hs_code' => ['nullable', 'string'],
-            'items.*.value_amount' => ['nullable', 'numeric'],
+            'items.*.value_amount' => ['nullable', 'numeric', 'min:0'],
         ];
     }
 }

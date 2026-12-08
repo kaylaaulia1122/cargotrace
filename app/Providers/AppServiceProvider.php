@@ -23,8 +23,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Paksa HTTPS di production / InfinityFree jika request atau URL menggunakan HTTPS
-        if (config('app.env') === 'production' || str_starts_with(config('app.url'), 'https://')) {
+        // Paksa HTTPS hanya jika APP_URL memakai https:// atau request masuk via HTTPS
+        if (str_starts_with((string) config('app.url'), 'https://') || request()->isSecure()) {
             URL::forceScheme('https');
         }
 

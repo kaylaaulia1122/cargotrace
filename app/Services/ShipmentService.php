@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\Carrier;
 use App\Models\Location;
 use App\Models\Notification;
 use App\Models\Shipment;
@@ -93,6 +94,7 @@ class ShipmentService
     {
         return DB::transaction(function () use ($data, $creator) {
             $origin = Location::findOrFail($data['origin_location_id']);
+            $carrier = Carrier::findOrFail($data['carrier_id']);
 
             $data['tracking_number'] = $this->generateTrackingNumber();
             $data['created_by'] = $creator?->id ?? auth()->id();
@@ -117,16 +119,23 @@ class ShipmentService
 
             $shipment = Shipment::create($data);
 
-            // Create items
+            // Create items (auto-calculate value_amount from weight_kg & carrier rate if omitted)
             if (!empty($items)) {
+                $ratePerKg = $carrier->getRatePerKg();
                 foreach ($items as $item) {
+                    $weightKg = (float) ($item['weight_kg'] ?? 0);
+                    $hasExplicitValue = isset($item['value_amount']) && $item['value_amount'] !== '' && $item['value_amount'] !== null;
+                    $valueAmount = $hasExplicitValue
+                        ? (float) $item['value_amount']
+                        : round($weightKg * $ratePerKg, 2);
+
                     $shipment->items()->create([
                         'description' => $item['description'],
                         'quantity' => $item['quantity'] ?? 1,
-                        'weight_kg' => $item['weight_kg'] ?? 0,
+                        'weight_kg' => $weightKg,
                         'package_type' => $item['package_type'] ?? 'BOX',
                         'hs_code' => $item['hs_code'] ?? null,
-                        'value_amount' => $item['value_amount'] ?? null,
+                        'value_amount' => $valueAmount,
                     ]);
                 }
             }

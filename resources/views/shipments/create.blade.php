@@ -39,11 +39,11 @@
 
                 <div>
                     <label class="block text-xs font-bold text-stone-700 uppercase tracking-wider mb-1.5">Carrier / Line Operator *</label>
-                    <select name="carrier_id" required class="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
-                        <option value="">-- Select Carrier --</option>
+                    <select name="carrier_id" id="input_carrier_id" required class="w-full px-3.5 py-2.5 text-xs bg-stone-50 border border-stone-300 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta-500/20 focus:border-terracotta-700">
+                        <option value="" data-type="LAND" data-rate="3.00">-- Select Carrier --</option>
                         @foreach ($carriers as $car)
-                        <option value="{{ $car->id }}" {{ old('carrier_id') == $car->id ? 'selected' : '' }}>
-                            [{{ $car->type }}] {{ $car->name }}
+                        <option value="{{ $car->id }}" data-type="{{ $car->type }}" data-rate="{{ number_format($car->getRatePerKg(), 2, '.', '') }}" {{ old('carrier_id') == $car->id ? 'selected' : '' }}>
+                            [{{ $car->type }}] {{ $car->name }} (${{ number_format($car->getRatePerKg(), 2) }}/kg)
                         </option>
                         @endforeach
                     </select>
@@ -128,48 +128,69 @@
 
             <!-- Section 5: Manifest Items Repeater -->
             <div class="pt-4 border-t border-stone-200">
-                <div class="flex items-center justify-between mb-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div>
                         <h3 class="text-sm font-bold text-stone-900">Customs Manifest Line Items</h3>
                         <p class="text-[11px] text-stone-500">Provide at least one line item for shipping declaration</p>
                     </div>
-                    <button type="button" onclick="addItemRow()" class="inline-flex items-center px-3 py-1 text-xs font-bold text-terracotta-700 bg-terracotta-50 hover:bg-terracotta-100 rounded-lg border border-terracotta-200 transition-colors">
-                        <i data-lucide="plus" class="w-3.5 h-3.5 mr-1"></i> Add Line Item
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <span id="active-rate-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 font-mono text-[11px] font-bold border border-stone-200">
+                            Tarif: $3.00/kg (Default)
+                        </span>
+                        <button type="button" onclick="addItemRow()" class="inline-flex items-center px-3 py-1 text-xs font-bold text-terracotta-700 bg-terracotta-50 hover:bg-terracotta-100 rounded-lg border border-terracotta-200 transition-colors">
+                            <i data-lucide="plus" class="w-3.5 h-3.5 mr-1"></i> Add Line Item
+                        </button>
+                    </div>
                 </div>
 
                 <div id="items-container" class="space-y-3">
-                    <div class="item-row grid grid-cols-1 sm:grid-cols-6 gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200 text-xs items-center">
-                        <div class="sm:col-span-2">
+                    <div class="item-row grid grid-cols-1 sm:grid-cols-12 gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200 text-xs items-center">
+                        <div class="sm:col-span-3">
                             <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">Description</label>
-                            <input type="text" name="items[0][description]" required value="Precision Integrated Circuits"
+                            <input type="text" name="items[0][description]" required value="{{ old('items.0.description', 'Precision Integrated Circuits') }}"
                                 class="w-full px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg">
                         </div>
-                        <div>
+                        <div class="sm:col-span-2">
                             <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">Package Type</label>
                             <select name="items[0][package_type]" class="w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg">
-                                <option value="BOX">BOX</option>
-                                <option value="PALLET" selected>PALLET</option>
-                                <option value="CONTAINER">CONTAINER</option>
-                                <option value="CRATE">CRATE</option>
+                                <option value="BOX" {{ old('items.0.package_type') === 'BOX' ? 'selected' : '' }}>BOX</option>
+                                <option value="PALLET" {{ old('items.0.package_type', 'PALLET') === 'PALLET' ? 'selected' : '' }}>PALLET</option>
+                                <option value="CONTAINER" {{ old('items.0.package_type') === 'CONTAINER' ? 'selected' : '' }}>CONTAINER</option>
+                                <option value="CRATE" {{ old('items.0.package_type') === 'CRATE' ? 'selected' : '' }}>CRATE</option>
                             </select>
                         </div>
-                        <div>
+                        <div class="sm:col-span-1">
                             <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">Qty</label>
-                            <input type="number" min="1" name="items[0][quantity]" value="10"
+                            <input type="number" min="1" name="items[0][quantity]" value="{{ old('items.0.quantity', 10) }}"
                                 class="w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg font-mono">
                         </div>
-                        <div>
+                        <div class="sm:col-span-2">
                             <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">Weight (kg)</label>
-                            <input type="number" step="0.1" name="items[0][weight_kg]" value="850.0"
-                                class="w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg font-mono">
+                            <input type="number" step="0.1" min="0.01" name="items[0][weight_kg]" value="{{ old('items.0.weight_kg', '850.0') }}"
+                                class="item-weight-input w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg font-mono">
                         </div>
-                        <div>
+                        <div class="sm:col-span-2">
+                            <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">Value / Biaya (USD)</label>
+                            <input type="number" step="0.01" min="0" name="items[0][value_amount]" value="{{ old('items.0.value_amount', '2550.00') }}"
+                                @if(old('items.0.value_amount') !== null) data-manual="true" @endif
+                                class="item-value-input w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg font-mono text-terracotta-800 font-semibold">
+                        </div>
+                        <div class="sm:col-span-2">
                             <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">HS Code</label>
-                            <input type="text" name="items[0][hs_code]" value="8542.31.00"
+                            <input type="text" name="items[0][hs_code]" value="{{ old('items.0.hs_code', '8542.31.00') }}"
                                 class="w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg font-mono">
                         </div>
                     </div>
+                </div>
+
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-terracotta-50/70 border border-terracotta-200/80 rounded-xl text-xs">
+                    <span class="text-stone-600 font-medium">
+                        <i class="bi bi-calculator text-terracotta-700 mr-1"></i>
+                        Biaya USD terisi otomatis berdasarkan berat (kg) &amp; moda carrier (tetap dapat diubah manual).
+                    </span>
+                    <span class="font-mono font-extrabold text-terracotta-800">
+                        Est. Total: <span id="manifest-total-usd">$2,550.00</span> USD
+                    </span>
                 </div>
             </div>
 
@@ -189,29 +210,127 @@
 @push('scripts')
 <script>
     let itemIndex = 1;
-
-    // Sinkronisasi otomatis berat baris pertama dari Total Weight
+    const carrierSelect = document.getElementById('input_carrier_id');
     const totalWeightInput = document.getElementById('input_total_weight_kg');
+    const itemsContainer = document.getElementById('items-container');
+    const rateBadge = document.getElementById('active-rate-badge');
+    const manifestTotalEl = document.getElementById('manifest-total-usd');
+
+    function getActiveCarrierInfo() {
+        if (!carrierSelect || carrierSelect.selectedIndex < 0) {
+            return { type: 'Default', rate: 3.00 };
+        }
+        const opt = carrierSelect.options[carrierSelect.selectedIndex];
+        const rate = parseFloat(opt.dataset.rate || '3.00');
+        const type = opt.value ? (opt.dataset.type || 'LAND') : 'Default';
+        return { type, rate: isNaN(rate) ? 3.00 : rate };
+    }
+
+    function updateRateBadge() {
+        if (!rateBadge) return;
+        const { type, rate } = getActiveCarrierInfo();
+        rateBadge.textContent = `Tarif: $${rate.toFixed(2)}/kg (${type})`;
+    }
+
+    function recalculateRowValue(row, force = false) {
+        if (!row) return;
+        const weightInput = row.querySelector('.item-weight-input');
+        const valueInput = row.querySelector('.item-value-input');
+        if (!weightInput || !valueInput) return;
+
+        if (!force && valueInput.dataset.manual === 'true') {
+            return;
+        }
+
+        const weight = parseFloat(weightInput.value || '0');
+        const { rate } = getActiveCarrierInfo();
+        valueInput.value = isNaN(weight) ? '0.00' : (weight * rate).toFixed(2);
+    }
+
+    function updateManifestTotal() {
+        if (!manifestTotalEl || !itemsContainer) return;
+        let total = 0;
+        itemsContainer.querySelectorAll('.item-value-input').forEach((input) => {
+            const val = parseFloat(input.value || '0');
+            if (!isNaN(val)) {
+                total += val;
+            }
+        });
+        manifestTotalEl.textContent = '$' + total.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    function recalculateAllAutoRows() {
+        updateRateBadge();
+        if (!itemsContainer) return;
+        itemsContainer.querySelectorAll('.item-row').forEach((row) => recalculateRowValue(row, false));
+        updateManifestTotal();
+    }
+
+    // Sinkronisasi otomatis berat & biaya baris pertama dari Total Weight
     if (totalWeightInput) {
         totalWeightInput.addEventListener('input', function() {
-            const firstRowWeight = document.querySelector('input[name="items[0][weight_kg]"]');
-            if (firstRowWeight) {
-                firstRowWeight.value = this.value;
+            const firstRow = itemsContainer ? itemsContainer.querySelector('.item-row') : null;
+            if (!firstRow) return;
+            const firstWeight = firstRow.querySelector('.item-weight-input');
+            if (firstWeight) {
+                firstWeight.value = this.value;
+                recalculateRowValue(firstRow, false);
+                updateManifestTotal();
             }
         });
     }
 
+    // Hitung ulang otomatis saat Carrier diganti
+    if (carrierSelect) {
+        carrierSelect.addEventListener('change', recalculateAllAutoRows);
+    }
+
+    // Delegasi event untuk perubahan berat atau edit manual biaya per baris
+    if (itemsContainer) {
+        itemsContainer.addEventListener('input', function(e) {
+            const row = e.target.closest('.item-row');
+            if (!row) return;
+
+            if (e.target.classList.contains('item-weight-input')) {
+                recalculateRowValue(row, false);
+                updateManifestTotal();
+            } else if (e.target.classList.contains('item-value-input')) {
+                if (e.target.value.trim() === '') {
+                    delete e.target.dataset.manual;
+                } else {
+                    e.target.dataset.manual = 'true';
+                }
+                updateManifestTotal();
+            }
+        });
+    }
+
+    function removeItemRow(btn) {
+        const row = btn.closest('.item-row');
+        if (row) {
+            row.remove();
+            updateManifestTotal();
+        }
+    }
+
     function addItemRow() {
-        const container = document.getElementById('items-container');
+        if (!itemsContainer) return;
+        const { rate } = getActiveCarrierInfo();
+        const defaultWeight = 10.0;
+        const defaultValue = (defaultWeight * rate).toFixed(2);
+
         const row = document.createElement('div');
-        row.className = 'item-row grid grid-cols-1 sm:grid-cols-6 gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200 text-xs items-center';
+        row.className = 'item-row grid grid-cols-1 sm:grid-cols-12 gap-2 bg-stone-50 p-3 rounded-xl border border-stone-200 text-xs items-center';
         row.innerHTML = `
-            <div class="sm:col-span-2">
+            <div class="sm:col-span-3">
                 <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">Description</label>
                 <input type="text" name="items[${itemIndex}][description]" required placeholder="Item description"
                     class="w-full px-2.5 py-1.5 bg-white border border-stone-300 rounded-lg">
             </div>
-            <div>
+            <div class="sm:col-span-2">
                 <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">Package Type</label>
                 <select name="items[${itemIndex}][package_type]" class="w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg">
                     <option value="BOX">BOX</option>
@@ -220,31 +339,42 @@
                     <option value="CRATE">CRATE</option>
                 </select>
             </div>
-            <div>
+            <div class="sm:col-span-1">
                 <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">Qty</label>
                 <input type="number" min="1" name="items[${itemIndex}][quantity]" value="1"
                     class="w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg font-mono">
             </div>
-            <div>
+            <div class="sm:col-span-2">
                 <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">Weight (kg)</label>
-                <input type="number" step="0.1" name="items[${itemIndex}][weight_kg]" value="10.0"
-                    class="w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg font-mono">
+                <input type="number" step="0.1" min="0.01" name="items[${itemIndex}][weight_kg]" value="${defaultWeight.toFixed(1)}"
+                    class="item-weight-input w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg font-mono">
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="sm:col-span-2">
+                <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">Value / Biaya (USD)</label>
+                <input type="number" step="0.01" min="0" name="items[${itemIndex}][value_amount]" value="${defaultValue}"
+                    class="item-value-input w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg font-mono text-terracotta-800 font-semibold">
+            </div>
+            <div class="sm:col-span-2 flex items-center gap-1.5">
                 <div class="flex-grow">
                     <label class="text-[10px] uppercase font-bold text-stone-400 block mb-0.5">HS Code</label>
                     <input type="text" name="items[${itemIndex}][hs_code]" placeholder="HS Code"
                         class="w-full px-2 py-1.5 bg-white border border-stone-300 rounded-lg font-mono">
                 </div>
-                <button type="button" onclick="this.closest('.item-row').remove()" class="p-1.5 text-stone-400 hover:text-red-700 mt-3" title="Remove">
+                <button type="button" onclick="removeItemRow(this)" class="p-1.5 text-stone-400 hover:text-red-700 mt-3" title="Remove">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
             </div>
         `;
-        container.appendChild(row);
+        itemsContainer.appendChild(row);
         itemIndex++;
-        lucide.createIcons();
+        updateManifestTotal();
+        if (window.lucide) {
+            lucide.createIcons();
+        }
     }
+
+    // Inisialisasi saat halaman dimuat
+    recalculateAllAutoRows();
 </script>
 @endpush
 @endsection
