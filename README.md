@@ -306,6 +306,3 @@ php artisan test
 
 ---
 
-## 13. License & Academic Integrity
-
-Developed for the **UAS Web Programming 2 Examination** (Program Studi Sistem Informasi, Universitas Malikussaleh). All business rules, service layer abstractions, state transition validators, delay algorithms, and access controls were authored specifically for this project.
